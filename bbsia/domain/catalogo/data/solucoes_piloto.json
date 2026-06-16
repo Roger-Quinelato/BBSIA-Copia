@@ -1,0 +1,127 @@
+[
+  {
+    "id": "rag-jurisprudencia-tribunal",
+    "nome": "Busca semantica de jurisprudencia com RAG",
+    "descricao": "Assistente de RAG que recupera acordaos e ementas relevantes a partir de uma descricao em linguagem natural e gera um resumo com citacoes das fontes, reduzindo o tempo de pesquisa juridica.",
+    "orgao": "Tribunal de Justica (piloto)",
+    "area": "juridico",
+    "problema": "Servidores levam horas pesquisando jurisprudencia em bases textuais sem busca semantica, com baixa reutilizacao de decisoes anteriores similares.",
+    "solucao": "Indexar acordaos com embeddings multilingues, aplicar busca hibrida (densa + BM25) com fusao RRF e gerar um resumo conservador com LLM local que sempre cita as fontes recuperadas.",
+    "tecnologias": ["RAG", "Qdrant", "SentenceTransformers", "Ollama", "BM25"],
+    "status": "piloto",
+    "sintomas": [
+      "Tempo alto de pesquisa de jurisprudencia",
+      "Decisoes similares nao sao reaproveitadas",
+      "Busca por palavra-chave nao encontra casos semanticamente proximos"
+    ],
+    "causa_raiz": "Ausencia de busca semantica e de sintese assistida sobre o acervo de decisoes.",
+    "pre_condicoes": [
+      "Acervo de acordaos digitalizado e com texto extraivel",
+      "Ambiente local com GPU ou CPU dimensionada para o modelo de embedding",
+      "Ollama com modelo permitido instalado"
+    ],
+    "passos_implantacao": [
+      "Extrair e normalizar o texto dos acordaos",
+      "Gerar chunks parent-child e calcular embeddings E5",
+      "Indexar no Qdrant local em colecao dedicada",
+      "Configurar o pipeline de busca hibrida e o prompt com citacao obrigatoria",
+      "Validar com um conjunto de perguntas de referencia antes de liberar"
+    ],
+    "riscos": [
+      "Respostas sem citacao se o prompt nao for respeitado",
+      "Qualidade ruim de OCR degrada a recuperacao",
+      "Vies do acervo historico nas recomendacoes"
+    ],
+    "conformidade": {
+      "dados_pessoais": "sim",
+      "base_legal_lgpd": "Execucao de politicas publicas e exercicio regular de competencias legais do tribunal",
+      "hospedagem": "local",
+      "modelo": "intfloat/multilingual-e5-large + LLM via Ollama",
+      "licenca_modelo": "MIT/Apache-2.0 conforme o modelo",
+      "dependencias_open_source": ["qdrant", "sentence-transformers", "ollama", "fastapi"]
+    }
+  },
+  {
+    "id": "classificador-documentos-protocolo",
+    "nome": "Classificacao automatica de documentos no protocolo",
+    "descricao": "Modelo que classifica documentos recebidos por assunto e orgao destinatario, sugerindo o encaminhamento e reduzindo a triagem manual no setor de protocolo.",
+    "orgao": "Secretaria de Administracao (piloto)",
+    "area": "tecnologia",
+    "problema": "Documentos chegam ao protocolo sem classificacao padronizada, gerando encaminhamentos errados e atrasos na tramitacao.",
+    "solucao": "Treinar um classificador de texto sobre o historico de documentos rotulados e expor uma sugestao de assunto/destino revisada por um servidor antes da decisao final.",
+    "tecnologias": ["NLP", "scikit-learn", "FastAPI"],
+    "status": "validacao",
+    "sintomas": [
+      "Encaminhamentos incorretos de documentos",
+      "Fila de triagem manual crescente",
+      "Retrabalho de reclassificacao"
+    ],
+    "causa_raiz": "Triagem manual sem padronizacao de assuntos e sem apoio automatizado.",
+    "pre_condicoes": [
+      "Historico de documentos rotulados por assunto",
+      "Taxonomia de assuntos e orgaos destinatarios definida",
+      "Fluxo de revisao humana antes do encaminhamento"
+    ],
+    "passos_implantacao": [
+      "Consolidar e limpar o historico rotulado",
+      "Treinar e avaliar o classificador com metricas por assunto",
+      "Integrar a sugestao ao sistema de protocolo com revisao humana",
+      "Monitorar acuracia e reciclar o modelo periodicamente"
+    ],
+    "riscos": [
+      "Vies em classes com poucos exemplos",
+      "Dependencia da qualidade dos rotulos historicos",
+      "Excesso de confianca na sugestao sem revisao"
+    ],
+    "conformidade": {
+      "dados_pessoais": "sim",
+      "base_legal_lgpd": "Cumprimento de obrigacao legal e regular tramitacao administrativa",
+      "hospedagem": "local",
+      "modelo": "Classificador linear sobre TF-IDF",
+      "licenca_modelo": "BSD-3-Clause",
+      "dependencias_open_source": ["scikit-learn", "fastapi", "numpy"]
+    }
+  },
+  {
+    "id": "dimensionamento-gpu-inferencia",
+    "nome": "Dimensionamento de GPU para inferencia de LLM local",
+    "descricao": "Procedimento e ferramenta de apoio para estimar memoria de GPU, lote e concorrencia ao servir LLMs locais, evitando estouro de memoria e degradacao de latencia.",
+    "orgao": "Diretoria de Infraestrutura (piloto)",
+    "area": "infraestrutura",
+    "problema": "Servidores de inferencia local sofrem com erros de falta de memoria e latencia alta sob carga por falta de dimensionamento previo.",
+    "solucao": "Aplicar uma planilha de calculo de VRAM por modelo e nivel de quantizacao, definir limites de contexto e concorrencia e validar com teste de carga antes de subir em producao.",
+    "tecnologias": ["Ollama", "Prometheus", "Docker"],
+    "status": "piloto",
+    "sintomas": [
+      "Erros de out-of-memory na GPU",
+      "Latencia alta sob concorrencia",
+      "Quedas do servico de inferencia em horario de pico"
+    ],
+    "causa_raiz": "Falta de dimensionamento de VRAM e de limites de contexto/concorrencia antes da implantacao.",
+    "pre_condicoes": [
+      "Inventario de GPUs e modelos a servir",
+      "Metricas de uso coletadas via Prometheus",
+      "Janela para teste de carga controlado"
+    ],
+    "passos_implantacao": [
+      "Estimar VRAM por modelo e quantizacao",
+      "Definir num_ctx, num_predict e concorrencia maxima",
+      "Configurar coleta de metricas e alertas",
+      "Executar teste de carga e ajustar limites",
+      "Documentar a configuracao validada"
+    ],
+    "riscos": [
+      "Subdimensionamento causa instabilidade em pico",
+      "Superdimensionamento eleva custo de hardware ocioso",
+      "Mudanca de modelo invalida o dimensionamento anterior"
+    ],
+    "conformidade": {
+      "dados_pessoais": "nao",
+      "base_legal_lgpd": "Nao se aplica - solucao de infraestrutura sem tratamento de dados pessoais",
+      "hospedagem": "local",
+      "modelo": "Nao se aplica - apoio operacional",
+      "licenca_modelo": "Nao se aplica",
+      "dependencias_open_source": ["ollama", "prometheus", "docker"]
+    }
+  }
+]

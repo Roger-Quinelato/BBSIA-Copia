@@ -1,15 +1,12 @@
 from __future__ import annotations
-import argparse, atexit, inspect, ipaddress, json, math, os, re
-from urllib.parse import urlparse
+import atexit, inspect, json, math, os, re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import Iterable, AsyncGenerator, Any
-import httpx
+from typing import Iterable, Any
 import threading
 import numpy as np
-import requests
 
-from bbsia.core.config import get_env_bool, get_env_int, get_env_list, get_env_str
+from bbsia.core.config import get_env_bool, get_env_int, get_env_str
 from bbsia.rag.retrieval.query_planning import plan_query
 from bbsia.rag.shared.sources import _format_citation_label, _format_source_label
 from bbsia.infrastructure.vector_store import dense_ranked_candidates, get_local_qdrant_client, vector_store_health, COLLECTION_NAME, COLLECTION_SOLUTIONS
