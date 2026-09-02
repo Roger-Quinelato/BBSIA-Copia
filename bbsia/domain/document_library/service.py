@@ -43,7 +43,7 @@ def save_document_library(biblioteca: dict[str, Any], path: str | Path | None = 
     )
 
 
-def upsert_document_metadata(metadado: Any, path: str | Path | None = None) -> None:
+def upsert_document(metadado: Any, path: str | Path | None = None) -> None:
     biblioteca = load_document_library(path)
     docs = biblioteca.get("documentos", [])
     metadata = metadado.model_dump() if hasattr(metadado, "model_dump") else dict(metadado)
@@ -74,4 +74,4 @@ def index_document_library(biblioteca: dict[str, Any] | None = None) -> dict[str
 
 carregar_biblioteca = load_document_library
 salvar_biblioteca = save_document_library
-atualizar_biblioteca = upsert_document_metadata
+atualizar_biblioteca = upsert_document

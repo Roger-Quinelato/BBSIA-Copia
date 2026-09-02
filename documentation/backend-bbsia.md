@@ -68,7 +68,9 @@ FastAPI nem ao motor RAG.
   chunks para indexacao.
 - `document_library/` carrega a biblioteca de documentos e alimenta filtros da
   API.
-- `document_metadata/` normaliza e persiste metadados de uploads.
+- `upload_workflow/` modela o ciclo de vida operacional dos uploads
+  (`UploadEntry`: quarentena -> aprovacao -> indexacao). Aqui "documento" e um
+  arquivo em transito, nao o artefato bibliografico de `document_library/`.
 
 O catalogo de solucoes piloto e a base do modo diagnostico. Quando a pergunta
 descreve sintomas, falhas ou problemas, o pipeline busca solucoes candidatas e

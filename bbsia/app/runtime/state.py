@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from bbsia.core.config import get_env_bool, get_env_int, get_env_list, get_env_str
-from bbsia.domain.document_metadata.service import (
+from bbsia.domain.upload_workflow.service import (
     DEFAULT_UPLOAD_APPROVED_DIR,
     DEFAULT_UPLOAD_METADATA_FILE,
     DEFAULT_UPLOAD_QUARANTINE_DIR,

@@ -24,7 +24,10 @@ from bbsia.app.uploads_service.service import (
     _sha256_bytes,
     validate_pdf_upload,
 )
-from bbsia.domain.document_metadata.service import (
+from bbsia.domain.upload_workflow.service import (
+    STATUS_QUARANTINED_PENDING_REVIEW,
+    STATUS_QUARANTINED_PROMPT_REVIEW,
+    UploadEntry,
     load_upload_metadata,
     normalize_upload_doc_name,
     save_upload_metadata,
@@ -134,7 +137,11 @@ def upload_hardened(
             _audit_event("upload_rejected", request, reason="pdf_validation_failed", original_filename=file.filename, error=str(exc))
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-        status = "quarantined_prompt_review" if validation.prompt_injection_findings else "quarantined_pending_review"
+        status = (
+            STATUS_QUARANTINED_PROMPT_REVIEW
+            if validation.prompt_injection_findings
+            else STATUS_QUARANTINED_PENDING_REVIEW
+        )
         metadata_extra = {
             "status": status,
             "original_filename": Path(file.filename).name,
@@ -237,15 +244,15 @@ def approve_quarantine_file(stored_filename: str, request: Request) -> dict[str,
     if source_key is None:
         raise HTTPException(status_code=404, detail="Arquivo nao encontrado na quarentena.")
 
-    entry = metadata.get(source_key)
-    if not isinstance(entry, dict):
+    raw_entry = metadata.get(source_key)
+    if not isinstance(raw_entry, dict):
         raise HTTPException(status_code=404, detail="Metadado de quarentena invalido.")
 
-    status = str(entry.get("status", "")).strip()
-    if not status.startswith("quarantined_"):
+    entry = UploadEntry.from_dict(raw_entry)
+    if not entry.is_quarantined():
         raise HTTPException(status_code=409, detail="Arquivo nao esta pendente em quarentena.")
 
-    quarantine_path = str(entry.get("quarantine_path") or f"uploads/quarantine/{clean_name}")
+    quarantine_path = entry.quarantine_path or f"uploads/quarantine/{clean_name}"
     source_path = _resolve_quarantine_source_path(quarantine_path, clean_name)
     quarantine_root = UPLOAD_QUARANTINE_DIR.resolve()
     if quarantine_root not in source_path.parents:
@@ -257,14 +264,9 @@ def approve_quarantine_file(stored_filename: str, request: Request) -> dict[str,
     shutil.move(str(source_path), str(approved_path))
 
     approved_rel = f"uploads/approved/{clean_name}"
-    updated = dict(entry)
-    updated["status"] = "approved_pending_index"
-    updated["approved_at"] = datetime.now(timezone.utc).isoformat()
-    updated["approved_path"] = approved_rel
-    updated.pop("quarantine_path", None)
 
     metadata.pop(source_key, None)
-    metadata[approved_rel] = updated
+    metadata[approved_rel] = entry.approve(approved_rel).to_dict()
     save_upload_metadata(metadata)
 
     _audit_event("upload_approved", request, stored_filename=clean_name, source_key=source_key, approved_path=approved_rel)

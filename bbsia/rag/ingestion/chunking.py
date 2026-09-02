@@ -15,7 +15,7 @@ import re
 from typing import Any, Iterable
 
 from bbsia.domain.document_library.service import index_document_library
-from bbsia.domain.document_metadata.service import load_upload_metadata, normalize_upload_doc_name
+from bbsia.domain.upload_workflow.service import load_upload_metadata, normalize_upload_doc_name
 
 # Parâmetros de chunking:
 # - CHILD_CHUNK_SIZE : tamanho (em palavras) dos child chunks (usados no embedding)

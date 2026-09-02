@@ -19,7 +19,7 @@ from bbsia.app.runtime.state import (
     WEB_DIR,
 )
 from bbsia.app.security.auth import auth_and_rate_limit_middleware
-from bbsia.domain.document_metadata.service import save_upload_metadata
+from bbsia.domain.upload_workflow.service import save_upload_metadata
 from bbsia.rag.public_api.engine import PRELOAD_RAG_ON_STARTUP, PRELOAD_RERANKER_ON_STARTUP, preload_resources
 
 

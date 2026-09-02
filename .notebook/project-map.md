@@ -7,7 +7,7 @@ App/middlewares: `bbsia/app/runtime/app.py` (CORS, instrumentator), `bbsia/app/s
 Camadas (pacote `bbsia/`):
 - `app/` — FastAPI: `routers/` (rag, admin, system, biblioteca), `contracts/schemas.py` (Pydantic), `runtime/` (state, http, reprocess, audit), `security/auth.py`, `uploads_service/`
 - `core/` — `config.py` (settings por env), `observability.py`
-- `domain/` — `catalogo/` (solucoes piloto + JSON Schema), `document_library/`, `document_metadata/`
+- `domain/` — `catalogo/` (solucoes piloto + JSON Schema), `document_library/`, `upload_workflow/`
 - `rag/` — `ingestion/` (extrator, chunking, classificador, embedding, worker), `retrieval/` (retriever, reranker, query_planning), `generation/` (generator, faithfulness), `orchestration/pipeline.py`, `public_api/engine.py` (facade), `shared/sources.py`
 - `infrastructure/vector_store.py` — Qdrant local em `data/qdrant_db`, colecoes `bbsia_chunks` (docs) e solucoes
 - `evaluation/benchmarks/` — benchmark RAG e geracao de eval
