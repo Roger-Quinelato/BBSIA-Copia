@@ -11,7 +11,9 @@ __pycache__/
 historico/
 uploads/
 faiss_index/
-data/
+# Apenas o data/ da raiz (indice/artefatos gerados). O catalogo curado em
+# bbsia/domain/catalogo/data/ deve ser versionado.
+/data/
 chunks.json
 textos_extraidos.txt
 textos_extraidos_v2.txt
@@ -25,3 +27,5 @@ textos_extraidos_v2.txt
 .windsurf/
 .cursor/
 docs/
+.claude/
+RPI/
